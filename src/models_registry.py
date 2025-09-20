@@ -85,45 +85,17 @@ class HuggingFaceInference:
                 api_key=os.environ.get("HF_TOKEN")
             )
             
-            # Use different methods based on provider capabilities
-            if provider == "nebius":
-                # Nebius provider uses chat.completions.create
-                completion = client.chat.completions.create(
-                    model=model_id,
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": prompt
-                        }
-                    ],
-                    max_tokens=params.get('max_new_tokens', 128),
-                    temperature=params.get('temperature', 0.1),
-                    top_p=params.get('top_p', 0.9)
-                )
-                # Extract the content from the response
-                return completion.choices[0].message.content
-            elif provider == "together":
-                # Together provider uses chat_completion for conversational models
-                result = client.chat_completion(
-                    messages=[{"role": "user", "content": prompt}],
-                    model=model_id,
-                    max_tokens=params.get('max_new_tokens', 128),
-                    temperature=params.get('temperature', 0.1),
-                    top_p=params.get('top_p', 0.9)
-                )
-                # Extract the content from the response
-                return result.choices[0].message.content
-            else:
-                # Other providers use text_generation
-                result = client.text_generation(
-                    prompt=prompt,
-                    model=model_id,
-                    max_new_tokens=params.get('max_new_tokens', 128),
-                    temperature=params.get('temperature', 0.1),
-                    top_p=params.get('top_p', 0.9),
-                    return_full_text=False  # Only return the generated part
-                )
-                return result
+            # Use text_generation for all providers (simplified approach)
+            result = client.text_generation(
+                prompt=prompt,
+                model=model_id,
+                max_new_tokens=params.get('max_new_tokens', 128),
+                temperature=params.get('temperature', 0.1),
+                top_p=params.get('top_p', 0.9),
+                return_full_text=False  # Only return the generated part
+            )
+            
+            return result
                 
         except Exception as e:
             # Improved error handling with detailed error messages
