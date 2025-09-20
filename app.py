@@ -1,0 +1,377 @@
+"""
+NL→SQL Leaderboard - Hugging Face Spaces App
+Main application for the Hugging Face Space deployment.
+"""
+
+import gradio as gr
+import pandas as pd
+import os
+import time
+from typing import List, Dict, Any, Optional
+import sys
+
+# Add src to path for imports
+sys.path.append('src')
+
+from evaluator import evaluator, DatasetManager
+from models_registry import models_registry
+from scoring import scoring_engine
+from utils.config_loader import config_loader
+
+
+class LeaderboardManager:
+    """Manages the leaderboard persistence and display."""
+    
+    def __init__(self):
+        self.config = config_loader.get_leaderboard_config()
+        self.leaderboard_path = self.config.path
+        self.leaderboard = self._load_leaderboard()
+    
+    def _load_leaderboard(self) -> pd.DataFrame:
+        """Load existing leaderboard or create new one."""
+        if os.path.exists(self.leaderboard_path):
+            try:
+                return pd.read_parquet(self.leaderboard_path)
+            except Exception as e:
+                print(f"Error loading leaderboard: {e}")
+        
+        # Create empty leaderboard using config
+        return pd.DataFrame(columns=self.config.columns)
+    
+    def add_result(self, result: Dict[str, Any]):
+        """Add a new result to the leaderboard."""
+        new_row = pd.DataFrame([result])
+        self.leaderboard = pd.concat([self.leaderboard, new_row], ignore_index=True)
+        self._save_leaderboard()
+    
+    def _save_leaderboard(self):
+        """Save leaderboard to parquet file."""
+        try:
+            self.leaderboard.to_parquet(self.leaderboard_path, index=False)
+        except Exception as e:
+            print(f"Error saving leaderboard: {e}")
+    
+    def get_leaderboard(self) -> pd.DataFrame:
+        """Get the current leaderboard."""
+        return self.leaderboard.copy()
+    
+    def get_top_results(self, n: int = None) -> pd.DataFrame:
+        """Get top N results by composite score."""
+        if self.leaderboard.empty:
+            return self.leaderboard
+        
+        if n is None:
+            n = self.config.top_results
+        
+        return (self.leaderboard
+                .sort_values('composite_score', ascending=False)
+                .head(n)
+                .reset_index(drop=True))
+
+
+# Global instances
+leaderboard_manager = LeaderboardManager()
+dataset_manager = DatasetManager()
+
+
+def load_prompt_template(dialect: str) -> str:
+    """Load prompt template for a specific dialect."""
+    prompts_config = config_loader.get_prompts_config()
+    
+    # Get template file path from config
+    template_path = prompts_config.files.get(dialect.lower())
+    if template_path and os.path.exists(template_path):
+        with open(template_path, 'r') as f:
+            return f.read()
+    else:
+        # Use fallback template from config
+        return prompts_config.fallback.format(dialect=dialect)
+
+
+def get_available_datasets() -> List[str]:
+    """Get list of available datasets."""
+    datasets = dataset_manager.get_datasets()
+    return list(datasets.keys())
+
+
+def get_available_models() -> List[str]:
+    """Get list of available models."""
+    models = models_registry.get_models()
+    return [model.name for model in models]
+
+
+def get_available_dialects() -> List[str]:
+    """Get list of available SQL dialects."""
+    return config_loader.get_dialects()
+
+
+def get_cases_for_dataset(dataset_name: str) -> List[str]:
+    """Get list of cases for a dataset."""
+    if not dataset_name:
+        return []
+    
+    try:
+        cases = dataset_manager.load_cases(dataset_name)
+        return [f"{case.id}: {case.question[:50]}..." for case in cases]
+    except Exception as e:
+        print(f"Error loading cases: {e}")
+        return []
+
+
+def run_evaluation(dataset_name: str, dialect: str, case_selection: str, 
+                  selected_models: List[str]) -> tuple:
+    """Run evaluation for selected models on a case."""
+    
+    if not all([dataset_name, dialect, case_selection, selected_models]):
+        return "Please select all required options.", None, None, None
+    
+    # Get environment config
+    env_config = config_loader.get_environment_config()
+    has_hf_token = bool(os.getenv(env_config["hf_token_env"]))
+    
+    if not has_hf_token:
+        print("🏠 No HF_TOKEN detected, using mock mode for demo purposes")
+    
+    # Extract case ID from selection
+    case_id = case_selection.split(":")[0] if ":" in case_selection else case_selection
+    
+    # Load prompt template
+    prompt_template = load_prompt_template(dialect)
+    
+    # Get metrics config for formatting
+    metrics_config = config_loader.get_metrics_config()
+    formatting = metrics_config.formatting
+    
+    results = []
+    detailed_results = []
+    
+    for model_name in selected_models:
+        try:
+            print(f"Evaluating {model_name} on {dataset_name}/{case_id} ({dialect})")
+            
+            result = evaluator.evaluate_model_on_case(
+                model_name, dataset_name, case_id, dialect, prompt_template
+            )
+            
+            # Add to leaderboard
+            leaderboard_manager.add_result(result)
+            
+            # Format for display using config
+            results.append([
+                model_name,
+                formatting["composite_score"].format(result['composite_score']),
+                formatting["correctness_exact"].format(result['correctness_exact']),
+                formatting["exec_success"].format(result['exec_success']),
+                formatting["result_match_f1"].format(result['result_match_f1']),
+                formatting["latency_ms"].format(result['latency_ms'])
+            ])
+            
+            detailed_results.append(f"""
+**Model: {model_name}**
+- **Question:** {result['question']}
+- **Reference SQL:** ```sql
+{result['reference_sql']}
+```
+- **Generated SQL:** ```sql
+{result['candidate_sql']}
+```
+- **Composite Score:** {formatting["composite_score"].format(result['composite_score'])}
+- **Correctness (Exact):** {formatting["correctness_exact"].format(result['correctness_exact'])}
+- **Execution Success:** {formatting["exec_success"].format(result['exec_success'])}
+- **Result Match F1:** {formatting["result_match_f1"].format(result['result_match_f1'])}
+- **Latency:** {formatting["latency_ms"].format(result['latency_ms'])}
+- **Dialect Compliance:** {formatting["dialect_ok"].format(result['dialect_ok'])}
+
+---
+""")
+            
+        except Exception as e:
+            error_msg = f"Error evaluating {model_name}: {str(e)}"
+            print(error_msg)
+            results.append([model_name, "ERROR", "ERROR", "ERROR", "ERROR", "ERROR"])
+            detailed_results.append(f"**Error with {model_name}:** {error_msg}\n\n---\n")
+    
+    # Create results DataFrame using config
+    leaderboard_config = config_loader.get_leaderboard_config()
+    results_df = pd.DataFrame(results, columns=leaderboard_config.results_table_headers)
+    
+    # Get updated leaderboard
+    leaderboard_df = leaderboard_manager.get_top_results(20)
+    
+    return (
+        f"Evaluation completed! Processed {len(selected_models)} models.",
+        results_df,
+        "\n".join(detailed_results),
+        leaderboard_df
+    )
+
+
+def get_leaderboard_display() -> pd.DataFrame:
+    """Get the current leaderboard for display."""
+    leaderboard_config = config_loader.get_leaderboard_config()
+    return leaderboard_manager.get_top_results(leaderboard_config.top_results)
+
+
+# Create Gradio interface
+def create_interface():
+    """Create the Gradio interface."""
+    
+    # Get app configuration
+    app_config = config_loader.get_app_config()
+    ui_config = config_loader.get_ui_config()
+    
+    with gr.Blocks(title=app_config.title, theme=getattr(gr.themes, app_config.theme.capitalize())()) as app:
+        gr.Markdown(f"""
+        # {app_config.title}
+        
+        {app_config.description}
+        
+        Select a dataset, dialect, and test case, then choose models to evaluate. Results are automatically added to the public leaderboard.
+        
+        **Note**: This Hugging Face Space uses remote inference - no heavy models are downloaded locally!
+        """)
+        
+        with gr.Row():
+            with gr.Column(scale=10):
+                pass  # Empty column for spacing
+            with gr.Column(scale=1):
+                refresh_button = gr.Button(
+                    ui_config["buttons"]["refresh"]["text"], 
+                    variant=ui_config["buttons"]["refresh"]["variant"], 
+                    size=ui_config["buttons"]["refresh"]["size"]
+                )
+        
+        with gr.Tabs():
+            # Evaluation Tab
+            with gr.Tab(ui_config["tabs"][0]["label"]):
+                with gr.Row():
+                    with gr.Column(scale=1):
+                        dataset_dropdown = gr.Dropdown(
+                            choices=get_available_datasets(),
+                            label=ui_config["inputs"]["dataset"]["label"],
+                            value=get_available_datasets()[0] if get_available_datasets() else None
+                        )
+                        
+                        dialect_dropdown = gr.Dropdown(
+                            choices=get_available_dialects(),
+                            label=ui_config["inputs"]["dialect"]["label"],
+                            value=ui_config["inputs"]["dialect"]["default"]
+                        )
+                        
+                        case_dropdown = gr.Dropdown(
+                            choices=[],
+                            label=ui_config["inputs"]["case"]["label"],
+                            interactive=True
+                        )
+                        
+                        models_checkbox = gr.CheckboxGroup(
+                            choices=get_available_models(),
+                            label=ui_config["inputs"]["models"]["label"],
+                            value=[]
+                        )
+                        
+                        run_button = gr.Button(
+                            ui_config["buttons"]["run_evaluation"]["text"], 
+                            variant=ui_config["buttons"]["run_evaluation"]["variant"]
+                        )
+                    
+                    with gr.Column(scale=2):
+                        status_output = gr.Textbox(label=ui_config["outputs"]["status"]["label"], interactive=False)
+                        
+                        results_table = gr.Dataframe(
+                            label=ui_config["outputs"]["results"]["label"],
+                            headers=ui_config["outputs"]["results"]["headers"],
+                            interactive=False
+                        )
+                        
+                        detailed_results = gr.Markdown(label=ui_config["outputs"]["detailed"]["label"])
+                
+                # Event handlers
+                def update_cases(dataset_name):
+                    cases = get_cases_for_dataset(dataset_name)
+                    return gr.Dropdown(choices=cases, value=cases[0] if cases else None)
+                
+                dataset_dropdown.change(
+                    fn=update_cases,
+                    inputs=[dataset_dropdown],
+                    outputs=[case_dropdown]
+                )
+                
+                run_button.click(
+                    fn=run_evaluation,
+                    inputs=[dataset_dropdown, dialect_dropdown, case_dropdown, models_checkbox],
+                    outputs=[status_output, results_table, detailed_results, gr.State()]
+                )
+            
+            # Leaderboard Tab
+            with gr.Tab(ui_config["tabs"][1]["label"]):
+                leaderboard_table = gr.Dataframe(
+                    label=ui_config["outputs"]["leaderboard"]["label"],
+                    interactive=False,
+                    value=get_leaderboard_display()
+                )
+            
+            # Info Tab
+            with gr.Tab(ui_config["tabs"][2]["label"]):
+                gr.Markdown("""
+                ## About the NL→SQL Leaderboard
+                
+                This platform evaluates natural language to SQL generation across multiple dialects and datasets using Hugging Face Spaces.
+                
+                ### Features
+                - **Multi-dialect support**: Presto, BigQuery, Snowflake
+                - **Config-driven models**: Add new models by editing `config/models.yaml`
+                - **Multiple datasets**: NYC Taxi, TPC-H, E-commerce (with more coming)
+                - **Comprehensive metrics**: Correctness, execution success, result matching, latency
+                - **Public leaderboard**: Track performance across models and datasets
+                - **Remote inference**: No heavy model downloads - uses Hugging Face Inference API
+                
+                ### Adding New Models
+                1. Edit `config/models.yaml`
+                2. Add your model configuration with provider, model_id, and parameters
+                3. Supported providers: `huggingface`
+                
+                ### Adding New Datasets
+                1. Create a new folder under `tasks/`
+                2. Add `schema.sql`, `loader.py`, and `cases.yaml`
+                3. The loader should create a DuckDB database with sample data
+                4. Cases should include questions and reference SQL for each dialect
+                
+                ### Scoring
+                The composite score combines:
+                - **Correctness (40%)**: Exact match with reference results
+                - **Execution Success (25%)**: SQL executes without errors
+                - **Result Match F1 (15%)**: Partial credit for similar results
+                - **Dialect Compliance (10%)**: Proper SQL transpilation
+                - **Readability (5%)**: SQL structure and formatting
+                - **Latency (5%)**: Response time (normalized)
+                
+                ### Hugging Face Spaces Deployment
+                This app is optimized for Hugging Face Spaces:
+                - Uses remote inference via Hugging Face Inference API
+                - No local model downloads required
+                - Lightweight dependencies
+                - Automatic deployment from Git
+                
+                ### Environment Variables
+                - `HF_TOKEN`: Hugging Face API token (optional - if not set, uses mock mode)
+                - `MOCK_MODE`: Set to "true" to force mock mode
+                """)
+        
+        # Add refresh button click event
+        refresh_button.click(
+            fn=get_leaderboard_display,
+            outputs=[leaderboard_table]
+        )
+    
+    return app
+
+
+if __name__ == "__main__":
+    app = create_interface()
+    app_config = config_loader.get_app_config()
+    app.launch(
+        server_name=app_config.server_host, 
+        server_port=app_config.server_port, 
+        share=app_config.server_share
+    )

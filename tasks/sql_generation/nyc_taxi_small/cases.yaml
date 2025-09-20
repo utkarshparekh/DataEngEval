@@ -1,0 +1,54 @@
+cases:
+  - id: "total_trips"
+    question: "How many total trips are there in the dataset?"
+    reference_sql:
+      presto: "SELECT COUNT(*) as total_trips FROM trips"
+      bigquery: "SELECT COUNT(*) as total_trips FROM trips"
+      snowflake: "SELECT COUNT(*) as total_trips FROM trips"
+    difficulty: "easy"
+    description: "Simple count query"
+    
+  - id: "avg_fare_amount"
+    question: "What is the average fare amount across all trips?"
+    reference_sql:
+      presto: "SELECT AVG(fare_amount) as avg_fare FROM trips"
+      bigquery: "SELECT AVG(fare_amount) as avg_fare FROM trips"
+      snowflake: "SELECT AVG(fare_amount) as avg_fare FROM trips"
+    difficulty: "easy"
+    description: "Simple aggregation query"
+    
+  - id: "trips_by_passenger_count"
+    question: "How many trips are there for each passenger count?"
+    reference_sql:
+      presto: "SELECT passenger_count, COUNT(*) as trip_count FROM trips GROUP BY passenger_count ORDER BY passenger_count"
+      bigquery: "SELECT passenger_count, COUNT(*) as trip_count FROM trips GROUP BY passenger_count ORDER BY passenger_count"
+      snowflake: "SELECT passenger_count, COUNT(*) as trip_count FROM trips GROUP BY passenger_count ORDER BY passenger_count"
+    difficulty: "medium"
+    description: "Group by aggregation"
+    
+  - id: "high_value_trips"
+    question: "Find all trips where the total amount is greater than $20"
+    reference_sql:
+      presto: "SELECT trip_id, total_amount FROM trips WHERE total_amount > 20.0 ORDER BY total_amount DESC"
+      bigquery: "SELECT trip_id, total_amount FROM trips WHERE total_amount > 20.0 ORDER BY total_amount DESC"
+      snowflake: "SELECT trip_id, total_amount FROM trips WHERE total_amount > 20.0 ORDER BY total_amount DESC"
+    difficulty: "medium"
+    description: "Filtering with WHERE clause"
+    
+  - id: "tip_percentage"
+    question: "Calculate the tip percentage for each trip (tip_amount / fare_amount * 100)"
+    reference_sql:
+      presto: "SELECT trip_id, fare_amount, tip_amount, (tip_amount / fare_amount * 100) as tip_percentage FROM trips WHERE fare_amount > 0 ORDER BY tip_percentage DESC"
+      bigquery: "SELECT trip_id, fare_amount, tip_amount, (tip_amount / fare_amount * 100) as tip_percentage FROM trips WHERE fare_amount > 0 ORDER BY tip_percentage DESC"
+      snowflake: "SELECT trip_id, fare_amount, tip_amount, (tip_amount / fare_amount * 100) as tip_percentage FROM trips WHERE fare_amount > 0 ORDER BY tip_percentage DESC"
+    difficulty: "hard"
+    description: "Complex calculation with division and percentage"
+    
+  - id: "payment_type_summary"
+    question: "Show the total amount collected for each payment type"
+    reference_sql:
+      presto: "SELECT payment_type, SUM(total_amount) as total_collected, COUNT(*) as trip_count FROM trips GROUP BY payment_type ORDER BY total_collected DESC"
+      bigquery: "SELECT payment_type, SUM(total_amount) as total_collected, COUNT(*) as trip_count FROM trips GROUP BY payment_type ORDER BY total_collected DESC"
+      snowflake: "SELECT payment_type, SUM(total_amount) as total_collected, COUNT(*) as trip_count FROM trips GROUP BY payment_type ORDER BY total_collected DESC"
+    difficulty: "medium"
+    description: "Group by with multiple aggregations"

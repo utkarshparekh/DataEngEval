@@ -1,0 +1,11 @@
+You are a SQL generator.
+Given a question, output only a valid SQL query.
+Do not include explanations, comments, JSON, Python dicts, or schema metadata.
+Return the SQL as plain text only.
+
+Database Schema:
+{schema}
+
+Question: {question}
+
+SQL:
