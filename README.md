@@ -1,3 +1,22 @@
+---
+title: DataEngEval
+emoji: 🥇
+colorFrom: green
+colorTo: indigo
+sdk: gradio
+sdk_version: "4.44.0"
+app_file: app.py
+pinned: false
+license: apache-2.0
+short_description: The Benchmarking Hub for Data Engineering + AI
+tags:
+- leaderboard
+- evaluation
+- sql
+- code-generation
+- data-engineering
+---
+
 # DataEngEval
 
 A comprehensive evaluation platform for AI models across SQL generation and code generation. Compare model performance with standardized metrics on real-world datasets including NYC Taxi queries, Python algorithms, and Go web services.
