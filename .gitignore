@@ -59,6 +59,7 @@ checkpoints/
 
 # Jupyter
 .ipynb_checkpoints/
+*ipynb
 
 # pytest
 .pytest_cache/
@@ -69,3 +70,16 @@ htmlcov/
 .mypy_cache/
 .dmypy.json
 dmypy.json
+
+# Environment
+.env
+
+# Auto evals
+auto_evals/
+
+# Evaluation queues
+eval-queue/
+eval-results/
+eval-queue-bk/
+eval-results-bk/
+logs/

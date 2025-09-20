@@ -1,5 +1,5 @@
 """
-NL→SQL Leaderboard - Hugging Face Spaces App
+DataEngEval - Hugging Face Spaces App
 Main application for the Hugging Face Space deployment.
 """
 
@@ -314,14 +314,14 @@ def create_interface():
             # Info Tab
             with gr.Tab(ui_config["tabs"][2]["label"]):
                 gr.Markdown("""
-                ## About the NL→SQL Leaderboard
+                ## About DataEngEval
                 
                 This platform evaluates natural language to SQL generation across multiple dialects and datasets using Hugging Face Spaces.
                 
                 ### Features
                 - **Multi-dialect support**: Presto, BigQuery, Snowflake
                 - **Config-driven models**: Add new models by editing `config/models.yaml`
-                - **Multiple datasets**: NYC Taxi, TPC-H, E-commerce (with more coming)
+                - **Multiple datasets**: NYC Taxi (with more coming)
                 - **Comprehensive metrics**: Correctness, execution success, result matching, latency
                 - **Public leaderboard**: Track performance across models and datasets
                 - **Remote inference**: No heavy model downloads - uses Hugging Face Inference API
