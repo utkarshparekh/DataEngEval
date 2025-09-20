@@ -8,3 +8,23 @@ models:
       temperature: 0.1
       top_p: 0.9
     description: "Llama-3.1-8B-Instruct - Meta's instruction-following model via Nebius"
+    
+  # GPT-OSS-120B with Nebius Provider
+  - name: "GPT-OSS-120B"
+    provider: "nebius"
+    model_id: "openai/gpt-oss-120b"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "GPT-OSS-120B - OpenAI's large language model via Nebius"
+    
+  # DeepSeek-R1-Distill-Llama-8B with Nebius Provider
+  - name: "DeepSeek-R1-Distill-Llama-8B"
+    provider: "nebius"
+    model_id: "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "DeepSeek-R1-Distill-Llama-8B - DeepSeek's reasoning model via Nebius"
