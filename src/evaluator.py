@@ -48,20 +48,27 @@ class DatasetManager:
         if not os.path.exists(self.tasks_dir):
             return datasets
         
-        for item in os.listdir(self.tasks_dir):
-            dataset_path = os.path.join(self.tasks_dir, item)
-            if os.path.isdir(dataset_path):
-                schema_path = os.path.join(dataset_path, "schema.sql")
-                loader_path = os.path.join(dataset_path, "loader.py")
-                cases_path = os.path.join(dataset_path, "cases.yaml")
-                
-                if all(os.path.exists(p) for p in [schema_path, loader_path, cases_path]):
-                    datasets[item] = DatasetConfig(
-                        name=item,
-                        schema_path=schema_path,
-                        loader_path=loader_path,
-                        cases_path=cases_path
-                    )
+        # Look for datasets in the new multi-use-case structure
+        for use_case in os.listdir(self.tasks_dir):
+            use_case_path = os.path.join(self.tasks_dir, use_case)
+            if os.path.isdir(use_case_path):
+                # Look for datasets within each use case
+                for dataset_name in os.listdir(use_case_path):
+                    dataset_path = os.path.join(use_case_path, dataset_name)
+                    if os.path.isdir(dataset_path):
+                        schema_path = os.path.join(dataset_path, "schema.sql")
+                        loader_path = os.path.join(dataset_path, "loader.py")
+                        cases_path = os.path.join(dataset_path, "cases.yaml")
+                        
+                        if all(os.path.exists(p) for p in [schema_path, loader_path, cases_path]):
+                            # Use the full path as the dataset name
+                            full_name = f"{use_case}/{dataset_name}"
+                            datasets[full_name] = DatasetConfig(
+                                name=full_name,
+                                schema_path=schema_path,
+                                loader_path=loader_path,
+                                cases_path=cases_path
+                            )
         
         return datasets
     
