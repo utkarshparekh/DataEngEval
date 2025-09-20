@@ -246,7 +246,11 @@ def run_evaluation(dataset_name: str, dialect: str, case_selection: str,
 def get_leaderboard_display() -> pd.DataFrame:
     """Get the current leaderboard for display."""
     leaderboard_config = config_loader.get_leaderboard_config()
-    return leaderboard_manager.get_top_results(leaderboard_config.top_results)
+    leaderboard_data = leaderboard_manager.get_top_results(leaderboard_config.top_results)
+    
+    # The get_top_results method already filters columns according to configuration
+    # This ensures consistency with the Results table in the Evaluate tab
+    return leaderboard_data
 
 
 # Create Gradio interface
@@ -342,10 +346,12 @@ def create_interface():
             
             # Leaderboard Tab
             with gr.Tab(ui_config["tabs"][1]["label"]):
+                # Get leaderboard data with same column filtering as Results table
+                leaderboard_data = get_leaderboard_display()
                 leaderboard_table = gr.Dataframe(
                     label=ui_config["outputs"]["leaderboard"]["label"],
                     interactive=False,
-                    value=get_leaderboard_display(),
+                    value=leaderboard_data,
                     headers=ui_config["outputs"]["results"]["headers"]
                 )
             
