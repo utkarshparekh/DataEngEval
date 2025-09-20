@@ -74,9 +74,9 @@ class HuggingFaceInference:
 
     def __init__(self, api_token: Optional[str] = None):
         self.api_token = api_token or os.getenv("HF_TOKEN")
-        # Initialize InferenceClient with provider and api_key as shown in screenshot
+        # Initialize InferenceClient with correct provider
         self.client = InferenceClient(
-            provider="huggingface",
+            provider="hf-inference",  # Fixed: was "huggingface", now "hf-inference"
             api_key=os.environ.get("HF_TOKEN")
         )
 
