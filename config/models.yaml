@@ -1,28 +1,28 @@
 models:
   # Working Models - Using Hugging Face Inference API
+  - name: "BlenderBot-400M"
+    provider: "huggingface"
+    model_id: "facebook/blenderbot-400M-distill"
+    params:
+      max_new_tokens: 128
+      temperature: 0.1
+      top_p: 0.9
+    description: "BlenderBot 400M - Conversational AI model"
+    
+  - name: "DialoGPT-Medium"
+    provider: "huggingface"
+    model_id: "microsoft/DialoGPT-medium"
+    params:
+      max_new_tokens: 128
+      temperature: 0.1
+      top_p: 0.9
+    description: "DialoGPT Medium - Conversational model"
+    
   - name: "GPT-2"
     provider: "huggingface"
-    model_id: "openai-community/gpt2"
+    model_id: "gpt2"
     params:
       max_new_tokens: 128
       temperature: 0.1
       top_p: 0.9
     description: "GPT-2 model - Original transformer model"
-    
-  - name: "DistilGPT-2"
-    provider: "huggingface"
-    model_id: "distilgpt2"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "DistilGPT-2 model - Fast and lightweight"
-    
-  - name: "DialoGPT-Small"
-    provider: "huggingface"
-    model_id: "microsoft/DialoGPT-small"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "DialoGPT Small - Conversational model"
