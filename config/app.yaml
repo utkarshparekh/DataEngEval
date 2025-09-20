@@ -34,9 +34,15 @@ leaderboard:
       - "Model"
       - "Composite Score"
       - "Correctness"
-      - "Exec Success"
       - "Result F1"
+      - "Exec Success"
       - "Latency"
+      - "Dataset"
+      - "Case ID"
+      - "Question"
+      - "Reference SQL"
+      - "Generated SQL"
+      - "Dialect OK"
 
 # Available SQL Dialects
 dialects:
