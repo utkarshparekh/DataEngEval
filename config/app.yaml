@@ -56,6 +56,14 @@ use_cases:
   - "code_generation"
   - "documentation"
 
+# Visible Datasets (control which datasets appear in UI)
+visible_datasets:
+  - "sql_generation/nyc_taxi_small"
+  # - "code_generation/python_algorithms"  # Disabled
+  # - "code_generation/go_algorithms"      # Disabled
+  # - "documentation/technical_docs"       # Disabled
+  # - "documentation/api_documentation"    # Disabled
+
 # Available Programming Languages (for code generation)
 languages:
   - "python"

@@ -149,6 +149,11 @@ class ConfigLoader:
         """Get mock SQL configuration."""
         config = self._load_yaml("metrics.yaml")
         return config["mock_sql"]
+    
+    def get_visible_datasets(self) -> list:
+        """Get list of visible datasets from configuration."""
+        config = self._load_yaml("app.yaml")
+        return config.get("visible_datasets", [])
 
 
 # Global configuration loader instance

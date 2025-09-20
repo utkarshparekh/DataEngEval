@@ -120,8 +120,14 @@ def load_prompt_template(dialect: str) -> str:
 
 def get_available_datasets() -> List[str]:
     """Get list of available datasets."""
-    datasets = dataset_manager.get_datasets()
-    return list(datasets.keys())
+    # Get all available datasets
+    all_datasets = dataset_manager.get_datasets()
+    
+    # Filter to only show visible datasets from config
+    visible_datasets = config_loader.get_visible_datasets()
+    
+    # Return only datasets that are both available and visible
+    return [name for name in all_datasets.keys() if name in visible_datasets]
 
 
 def get_available_models() -> List[str]:
