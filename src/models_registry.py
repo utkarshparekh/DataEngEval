@@ -74,13 +74,16 @@ class HuggingFaceInference:
 
     def __init__(self, api_token: Optional[str] = None):
         self.api_token = api_token or os.getenv("HF_TOKEN")
-        # InferenceClient handles authentication automatically
-        self.client = InferenceClient(token=self.api_token)
+        # Initialize InferenceClient with provider and api_key as shown in screenshot
+        self.client = InferenceClient(
+            provider="huggingface",
+            api_key=os.environ.get("HF_TOKEN")
+        )
 
     def generate(self, model_id: str, prompt: str, params: Dict[str, Any]) -> str:
         """Generate text using Hugging Face Inference API."""
         try:
-            # Much simpler API call with InferenceClient!
+            # Use text_generation method with correct parameters
             result = self.client.text_generation(
                 prompt=prompt,
                 model=model_id,
@@ -93,15 +96,20 @@ class HuggingFaceInference:
             return result
                 
         except Exception as e:
-            # InferenceClient provides better error messages
-            if "404" in str(e):
-                raise Exception(f"Model not found: {model_id}")
-            elif "401" in str(e):
+            # Improved error handling with detailed error messages
+            error_msg = str(e)
+            print(f"🔍 Debug - Full error: {error_msg}")
+            
+            if "404" in error_msg or "Not Found" in error_msg:
+                raise Exception(f"Model not found: {model_id} - Model may not be available via Inference API")
+            elif "401" in error_msg or "Unauthorized" in error_msg:
                 raise Exception(f"Authentication failed - check HF_TOKEN")
-            elif "503" in str(e):
+            elif "503" in error_msg or "Service Unavailable" in error_msg:
                 raise Exception(f"Model {model_id} is loading, please try again in a moment")
+            elif "timeout" in error_msg.lower():
+                raise Exception(f"Request timeout - model may be loading")
             else:
-                raise Exception(f"Hugging Face API error: {str(e)}")
+                raise Exception(f"Hugging Face API error: {error_msg}")
 
 
 class ModelInterface:
