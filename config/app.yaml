@@ -124,6 +124,13 @@ ui:
       label: "Status"
     results:
       label: "Results"
+      headers:
+        - "Model"
+        - "Composite Score"
+        - "Correctness"
+        - "Exec Success"
+        - "Result F1"
+        - "Latency"
     detailed:
       label: "Detailed Results"
     leaderboard:
