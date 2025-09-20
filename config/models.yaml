@@ -1,17 +1,8 @@
 models:
-  # Basic Models - Using Hugging Face Inference API
-  - name: "GPT-2"
-    provider: "huggingface"
-    model_id: "gpt2"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "GPT-2 model - Original transformer model"
-    
+  # Basic Models - Using Hugging Face Inference API    
   - name: "GPT-2-Medium"
     provider: "huggingface"
-    model_id: "gpt2-medium"
+    model_id: "openai-community/gpt2-medium"
     params:
       max_new_tokens: 128
       temperature: 0.1
