@@ -1,10 +1,10 @@
 models:
-  # Qwen2.5-7B-Instruct with HF Inference Provider
-  - name: "Qwen2.5-7B-Instruct"
-    provider: "hf-inference"
-    model_id: "Qwen/Qwen2.5-7B-Instruct"
+  # Llama-3.1-8B-Instruct with Nebius Provider
+  - name: "Llama-3.1-8B-Instruct"
+    provider: "nebius"
+    model_id: "meta-llama/Llama-3.1-8B-Instruct"
     params:
       max_new_tokens: 256
       temperature: 0.1
       top_p: 0.9
-    description: "Qwen2.5-7B-Instruct - Instruction-following model for text generation"
+    description: "Llama-3.1-8B-Instruct - Meta's instruction-following model via Nebius"

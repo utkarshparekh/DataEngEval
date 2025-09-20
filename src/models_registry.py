@@ -86,7 +86,23 @@ class HuggingFaceInference:
             )
             
             # Use different methods based on provider capabilities
-            if provider == "together":
+            if provider == "nebius":
+                # Nebius provider uses chat.completions.create
+                completion = client.chat.completions.create(
+                    model=model_id,
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    max_tokens=params.get('max_new_tokens', 128),
+                    temperature=params.get('temperature', 0.1),
+                    top_p=params.get('top_p', 0.9)
+                )
+                # Extract the content from the response
+                return completion.choices[0].message.content
+            elif provider == "together":
                 # Together provider uses chat_completion for conversational models
                 result = client.chat_completion(
                     messages=[{"role": "user", "content": prompt}],
@@ -184,7 +200,7 @@ class ModelInterface:
             return self._generate_mock_sql(model_config, prompt)
         
         try:
-            if model_config.provider in ["huggingface", "hf-inference", "together"]:
+            if model_config.provider in ["huggingface", "hf-inference", "together", "nebius"]:
                 print(f"🤗 Using {model_config.provider} Inference API for {model_config.name}")
                 return self.hf_interface.generate(
                     model_config.model_id,
