@@ -30,6 +30,7 @@ leaderboard:
   display:
     top_results: 50
     results_table_headers:
+      - "Rank"
       - "Model"
       - "Composite Score"
       - "Correctness"
