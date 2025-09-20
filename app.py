@@ -345,7 +345,8 @@ def create_interface():
                 leaderboard_table = gr.Dataframe(
                     label=ui_config["outputs"]["leaderboard"]["label"],
                     interactive=False,
-                    value=get_leaderboard_display()
+                    value=get_leaderboard_display(),
+                    headers=ui_config["outputs"]["results"]["headers"]
                 )
             
             # Info Tab
