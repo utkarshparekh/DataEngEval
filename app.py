@@ -165,8 +165,23 @@ def get_cases_for_dataset(dataset_name: str) -> List[str]:
     
     try:
         print(f"Loading cases for dataset: {dataset_name}")
+        
+        # Check if dataset exists
+        dataset = dataset_manager.get_dataset(dataset_name)
+        if not dataset:
+            print(f"Dataset {dataset_name} not found!")
+            print(f"Available datasets: {list(dataset_manager.get_datasets().keys())}")
+            return []
+        
+        print(f"Dataset found: {dataset.name}")
+        print(f"Cases path: {dataset.cases_path}")
+        
         cases = dataset_manager.load_cases(dataset_name)
         print(f"Loaded {len(cases)} cases")
+        
+        for i, case in enumerate(cases):
+            print(f"  Case {i+1}: {case.id} - {case.question[:50]}...")
+        
         return [f"{case.id}: {case.question[:50]}..." for case in cases]
     except Exception as e:
         print(f"Error loading cases for {dataset_name}: {e}")
