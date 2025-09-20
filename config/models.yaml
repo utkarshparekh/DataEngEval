@@ -1,89 +1,14 @@
 models:
-  # Lightweight Models (Fast) - Using Hugging Face Inference API
-  - name: "DistilGPT-2"
+  # Basic Models - Using Hugging Face Inference API
+  - name: "GPT-2"
     provider: "huggingface"
-    model_id: "distilgpt2"
+    model_id: "gpt2"
     params:
       max_new_tokens: 128
       temperature: 0.1
       top_p: 0.9
-    description: "DistilGPT-2 model (82M parameters) - Very fast and lightweight"
+    description: "GPT-2 model - Original transformer model"
     
-  - name: "CodeGen-350M"
-    provider: "huggingface"
-    model_id: "Salesforce/codegen-350M-mono"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "CodeGen 350M model - Optimized for code generation"
-    
-  # Specialized SQL Generation Models
-  - name: "SQLCoder-7B"
-    provider: "huggingface"
-    model_id: "defog-ai/sqlcoder-7b"
-    params:
-      max_new_tokens: 256
-      temperature: 0.1
-      top_p: 0.9
-    description: "SQLCoder 7B - Specialized for SQL generation with high accuracy"
-    
-  - name: "SQLCoder2-7B"
-    provider: "huggingface"
-    model_id: "defog-ai/sqlcoder2-7b"
-    params:
-      max_new_tokens: 256
-      temperature: 0.1
-      top_p: 0.9
-    description: "SQLCoder2 7B - Improved version with better SQL understanding"
-    
-  - name: "SQLCoder-15B"
-    provider: "huggingface"
-    model_id: "defog-ai/sqlcoder-15b"
-    params:
-      max_new_tokens: 256
-      temperature: 0.1
-      top_p: 0.9
-    description: "SQLCoder 15B - Larger model for complex SQL queries"
-    
-  # Code Generation Models (Good for SQL)
-  - name: "CodeT5-Small"
-    provider: "huggingface"
-    model_id: "Salesforce/codet5-small"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "CodeT5 small model - Good for code understanding and generation"
-    
-  - name: "CodeT5-Base"
-    provider: "huggingface"
-    model_id: "Salesforce/codet5-base"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "CodeT5 base model - Better performance for code tasks"
-    
-  - name: "CodeGen-2B"
-    provider: "huggingface"
-    model_id: "Salesforce/codegen-2B-mono"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "CodeGen 2B model - Larger code generation model"
-    
-  - name: "CodeGen-6B"
-    provider: "huggingface"
-    model_id: "Salesforce/codegen-6B-mono"
-    params:
-      max_new_tokens: 128
-      temperature: 0.1
-      top_p: 0.9
-    description: "CodeGen 6B model - High-performance code generation"
-    
-  # General Language Models (Good for SQL)
   - name: "GPT-2-Medium"
     provider: "huggingface"
     model_id: "gpt2-medium"
@@ -91,4 +16,13 @@ models:
       max_new_tokens: 128
       temperature: 0.1
       top_p: 0.9
-    description: "GPT-2 Medium (355M parameters) - Better than small for complex tasks"
+    description: "GPT-2 Medium - 355M parameters"
+    
+  - name: "DistilGPT-2"
+    provider: "huggingface"
+    model_id: "distilgpt2"
+    params:
+      max_new_tokens: 128
+      temperature: 0.1
+      top_p: 0.9
+    description: "DistilGPT-2 model - Fast and lightweight"
