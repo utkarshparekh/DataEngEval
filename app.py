@@ -66,8 +66,11 @@ class LeaderboardManager:
         # Group by model and calculate averages
         numeric_columns = ['composite_score', 'correctness_exact', 'result_match_f1', 'exec_success', 'latency_ms']
         
-        # Calculate averages for numeric columns
-        model_aggregated = self.leaderboard.groupby('model_name')[numeric_columns].mean().reset_index()
+        # Calculate averages for numeric columns, keeping provider info
+        model_aggregated = self.leaderboard.groupby(['model_name', 'provider'])[numeric_columns].mean().reset_index()
+        
+        # Create combined model name with provider
+        model_aggregated['model_display'] = model_aggregated['model_name'] + ' (' + model_aggregated['provider'] + ')'
         
         # Sort by composite score (descending) to get proper ranking
         model_aggregated = model_aggregated.sort_values('composite_score', ascending=False).reset_index(drop=True)
@@ -82,7 +85,7 @@ class LeaderboardManager:
         leaderboard_config = config_loader.get_leaderboard_config()
         column_mapping = {
             'Rank': 'rank',
-            'Model': 'model_name',
+            'Model': 'model_display',
             'Composite Score': 'composite_score',
             'Correctness': 'correctness_exact',
             'Result F1': 'result_match_f1',
@@ -243,7 +246,7 @@ def run_evaluation(dataset_name: str, dialect: str, case_selection: str,
             # Format for display using config
             results.append([
                 len(results) + 1,  # Rank (1-based)
-                model_name,
+                f"{model_name} ({result['provider']})",  # Include provider in model name
                 formatting["composite_score"].format(result['composite_score']),
                 formatting["correctness_exact"].format(result['correctness_exact']),
                 formatting["result_match_f1"].format(result['result_match_f1']),

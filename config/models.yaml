@@ -38,3 +38,33 @@ models:
       temperature: 0.1
       top_p: 0.9
     description: "DeepSeek-R1 - DeepSeek's reasoning model via Together AI"
+
+  # GPT-OSS-20B with Groq Provider
+  - name: "GPT-OSS-20B (Groq)"
+    provider: "groq"
+    model_id: "openai/gpt-oss-20b"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "GPT-OSS-20B - OpenAI's 20B parameter model via Groq"
+
+  # GPT-OSS-120B with Groq Provider
+  - name: "GPT-OSS-120B (Groq)"
+    provider: "groq"
+    model_id: "openai/gpt-oss-120b"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "GPT-OSS-120B - OpenAI's 120B parameter model via Groq"
+
+  # Llama-4-Scout-17B with Groq Provider
+  - name: "Llama-4-Scout-17B (Groq)"
+    provider: "groq"
+    model_id: "meta-llama/Llama-4-Scout-17B-16E-Instruct"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "Llama-4-Scout-17B - Meta's latest multimodal model via Groq"

@@ -86,7 +86,7 @@ class HuggingFaceInference:
             )
             
             # Use different methods based on provider capabilities
-            if provider == "nebius" or provider == "together":
+            if provider == "nebius" or provider == "together" or provider == "groq":
                 # Nebius provider only supports conversational tasks, use chat completion
                 completion = client.chat.completions.create(
                     model=model_id,

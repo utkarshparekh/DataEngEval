@@ -359,6 +359,7 @@ class Evaluator:
         
         return {
             'model_name': model_name,
+            'provider': model_config.provider,
             'dataset_name': dataset_name,
             'case_id': case_id,
             'dialect': dialect,
