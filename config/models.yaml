@@ -28,3 +28,13 @@ models:
       temperature: 0.1
       top_p: 0.9
     description: "Gemma is a family of lightweight, state-of-the-art open models from Google via Nebius"
+
+  # DeepSeek-R1 with Together Provider
+  - name: "DeepSeek-R1"
+    provider: "together"
+    model_id: "deepseek-ai/DeepSeek-R1"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "DeepSeek-R1 - DeepSeek's reasoning model via Together AI"
