@@ -18,3 +18,13 @@ models:
       temperature: 0.1
       top_p: 0.9
     description: "GPT-OSS-120B - OpenAI's large language model via Nebius"
+
+  # GEMMA-2-2B-IT with nebius Provider
+  - name: "GEMMA-2-2B-IT"
+    provider: "nebius"
+    model_id: "google/gemma-2-2b-it"
+    params:
+      max_new_tokens: 256
+      temperature: 0.1
+      top_p: 0.9
+    description: "Gemma is a family of lightweight, state-of-the-art open models from Google via Nebius"
